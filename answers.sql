@@ -1,0 +1,12 @@
+SELECT delivered FROM audit;
+SELECT city, ROUND(SUM(gmv-refund),2) AS net_gmv FROM orders GROUP BY city ORDER BY net_gmv DESC;
+SELECT ROUND(100*AVG(band='Night'),3) AS night_pct FROM orders;
+SELECT band, ROUND(AVG(gmv),2) AS aov FROM orders GROUP BY band;
+SELECT band, ROUND(100*AVG(ontime),3) AS on_time_pct FROM orders GROUP BY band;
+SELECT band, ROUND(AVG(revenue-rider-pack-fixed),3) AS cm FROM orders GROUP BY band;
+SELECT city, ROUND(AVG(cm),3) AS cm FROM orders WHERE band='Night' GROUP BY city ORDER BY cm LIMIT 1;
+WITH users AS (SELECT customer_id, COUNT(*) AS n FROM orders WHERE band='Night' GROUP BY customer_id) SELECT ROUND(100*AVG(n>=2),3) AS repeat_pct FROM users;
+SELECT band, ROUND(100*SUM(refund)/SUM(gmv),3) AS refund_pct FROM orders GROUP BY band;
+SELECT duplicates FROM audit;
+SELECT utc FROM audit;
+WITH rates AS (SELECT a.experiment_group AS arm, COUNT(o.customer_id)*1.0/COUNT(DISTINCT a.customer_id) AS rate FROM assignments a LEFT JOIN orders o ON a.customer_id=o.customer_id AND o.band='Night' GROUP BY 1) SELECT arm, ROUND(rate,6) AS per_user, ROUND(100*(rate/(SELECT rate FROM rates WHERE arm='control')-1),3) AS lift_pct FROM rates;
