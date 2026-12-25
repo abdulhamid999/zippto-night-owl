@@ -1,5 +1,7 @@
+from pathlib import Path
 from model import load,pd,np
 from experiment import experiment
+from validation import diagnostics
 import sqlite3,sys
 
 def answers(x,a,b):
@@ -8,9 +10,10 @@ def answers(x,a,b):
     a[['customer_id','experiment_group']].to_sql('assignments',db,index=False)
     pd.DataFrame([b]).to_sql('audit',db,index=False)
     rows=[]
-    for i,q in enumerate(open('answers.sql'),1):
+    for i,q in enumerate(Path('answers.sql').read_text(encoding='utf-8').splitlines(),1):
         output=pd.read_sql(q,db)
         rows.append([i,' · '.join(output.columns),'<br>'.join(' · '.join(map(str,row)) for row in output.values.tolist()),'_'+q.strip()+'_'])
+    db.close()
     return pd.DataFrame(rows,columns=['Q','Fields','Result','SQLite query'])
 
 def bonus(x,a):
@@ -67,3 +70,4 @@ Forecast for weeks starting 23 Nov, 30 Nov, 7 Dec and 14 Dec is {forecast:,.0f} 
 
 AI assisted with the pipeline, SQL, uncertainty estimates and dashboard. An initial exact-row check found only 1,133 repeats and would have missed 2,569 duplicate IDs because city and clock formats varied. Grouping by ID after clock conversion resolved this. Other checks reconcile assignment joins, refund matches and total fixed costs.
 """)
+    print(diagnostics(x,a).rstrip())
