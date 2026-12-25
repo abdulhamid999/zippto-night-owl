@@ -109,3 +109,20 @@ Forecast for weeks starting 23 Nov, 30 Nov, 7 Dec and 14 Dec is 3,570 night orde
 
 AI assisted with the pipeline, SQL, uncertainty estimates and dashboard. An initial exact-row check found only 1,133 repeats and would have missed 2,569 duplicate IDs because city and clock formats varied. Grouping by ID after clock conversion resolved this. Other checks reconcile assignment joins, refund matches and total fixed costs.
 
+
+## Experiment and forecast checks
+
+All 42,000 assignments were unique and dated 28 September. All observed night fees matched assignment (INR 25 control and zero treated). The analysis retains 33,032 users without night deliveries.
+
+Resampling customers within each arm 2,000 times (seed 2026) gives 95% percentile intervals of 10.16% to 19.72% for frequency lift and INR -14.07 to -10.78 for the change in variable contribution per assignee. Repeated orders stay together. Shared capacity could still link different customers.
+
+Mean absolute errors in orders by weeks ahead. Each forecast freezes the last observation or the trailing two- or four-week mean at its origin, starting after week four.
+
+|   horizon |   origins |   last |   mean2 |   mean4 |
+|----------:|----------:|-------:|--------:|--------:|
+|         1 |      4.00 |  55.00 |   77.50 |   89.12 |
+|         2 |      3.00 |  68.33 |   35.33 |  106.33 |
+|         3 |      2.00 |   3.50 |   59.75 |  162.25 |
+|         4 |      1.00 |  22.00 |  137.50 |  227.75 |
+
+The original four-week average remains a planning baseline. Only one origin supports a full four-week test. Reassess after any fee change.
